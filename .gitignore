@@ -1,0 +1,14 @@
+# Données du cours (non versionnées) et notations par client
+data/*.xlsx
+data/*.csv
+outputs/private/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+build/
+dist/

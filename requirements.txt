@@ -1,0 +1,13 @@
+numpy
+pandas
+scipy
+scikit-learn
+imbalanced-learn
+statsmodels
+openpyxl
+matplotlib
+seaborn
+jupyter
+nbconvert
+ipykernel
+pytest
