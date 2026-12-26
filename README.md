@@ -57,7 +57,7 @@ notebooks/               analyse exploratoire, modélisation et validation
 tests/                   tests unitaires sur données synthétiques
 outputs/                 résultats agrégés et indicateurs de synthèse
 reports/                 rapport PDF/DOCX et graphiques
-data/                    emplacement local des données source
+data/                    données source
 ```
 
 ## Installation et exécution
@@ -69,8 +69,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -c constraints.txt -e ".[dev]"
 ```
-
-Placer localement le fichier `base_SNI.xlsx` fourni dans `data/`. Il contient des informations au niveau client et n’est pas publié dans ce dépôt. Lancer les tests :
+ Lancer les tests :
 
 ```powershell
 python -m pytest -q
