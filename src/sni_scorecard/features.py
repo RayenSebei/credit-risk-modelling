@@ -69,8 +69,9 @@ def engineer(d: pd.DataFrame) -> pd.DataFrame:
     prev_ok = (d["obs_year"] - g["obs_year"].shift(1)) == 1                      # previous snapshot is exactly 1 year earlier
     lag = lambda col: g[col].shift(1).where(prev_ok)
     f["has_history"] = prev_ok.astype(int)
-    f["dpd_prev"] = lag("DPD 12M").fillna(0)
-    f["late_before"] = g["DPD 12M"].transform(lambda s: (s > 0).shift(1).fillna(False).cummax()).astype(int)
+    f["dpd_prev"] = lag("DPD 12M")                                              # NaN = no snapshot at t-1
+    late = g["DPD 12M"].transform(lambda s: (s > 0).astype(int).cummax().shift(1))
+    f["late_before"] = late                                                    # NaN = no earlier snapshot: unknown, not "clean"
     f["d_crd_pct"] = (d["CRD"] / lag("CRD").where(lag("CRD") > 0) - 1).clip(-1, 3)   # no amortisation = risk signal
     f["d_engagement_pct"] = (d["Engagement"] / lag("Engagement").where(lag("Engagement") > 0) - 1).clip(-1, 3)
     f = f.replace([np.inf, -np.inf], np.nan)
@@ -78,16 +79,15 @@ def engineer(d: pd.DataFrame) -> pd.DataFrame:
 
 
 class Preprocessor:
-    """Winsorise (1%-99%) and impute numeric variables with the TRAIN median."""
+    """Winsorise numeric variables (1%-99%, limits learned on TRAIN). Missing values are kept."""
 
     def __init__(self, num_vars=NUM_VARS, lo=0.01, hi=0.99):
         self.num_vars, self.lo, self.hi = list(num_vars), lo, hi
 
     def fit(self, X: pd.DataFrame):
-        self.med_, self.lo_, self.hi_ = {}, {}, {}
+        self.lo_, self.hi_ = {}, {}
         for v in self.num_vars:
             s = X[v]
-            self.med_[v] = float(s.median()) if s.notna().any() else 0.0
             if v in BINARY_VARS:
                 self.lo_[v], self.hi_[v] = -np.inf, np.inf
             else:
@@ -98,5 +98,5 @@ class Preprocessor:
     def transform(self, X: pd.DataFrame) -> pd.DataFrame:
         Z = X.copy()
         for v in self.num_vars:
-            Z[v] = Z[v].fillna(self.med_[v]).clip(self.lo_[v], self.hi_[v])
+            Z[v] = Z[v].clip(self.lo_[v], self.hi_[v])
         return Z

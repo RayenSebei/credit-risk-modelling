@@ -14,6 +14,8 @@ def clean_raw(df: pd.DataFrame) -> pd.DataFrame:
     """Remove exact duplicates, build observation year and the DEFAULT FLAG."""
     d = df.drop_duplicates().copy()
     d["obs_year"] = d["date OBSERVATION"].dt.year
+    if d["DPD 12M"].isna().any():
+        raise ValueError("Missing DPD 12M values: the default flag cannot be defined.")
     d["flag_defaut"] = (d["DPD 12M"] > DPD_THRESHOLD).astype(int)
     return d.sort_values(["code_client", "obs_year"]).reset_index(drop=True)
 

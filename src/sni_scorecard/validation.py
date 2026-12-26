@@ -97,6 +97,48 @@ def estimate_shrinkage(make_model, X, y, groups, repeats=6, lo=0.4, hi=1.0, seed
     return slope, float(np.clip(slope, lo, hi))
 
 
+def nested_cv_oof(X, y, groups, make_model, n_splits=5, repeats=10, inner_repeats=2, seed=SEED):
+    """Repeated grouped CV in which the shrinkage factor is re-estimated inside every outer training fold.
+
+    `make_model(shrink)` returns an un-fitted PDScorecard. The validation fold is never used to choose
+    anything. Returns (per-repeat metrics, raw PDs, shrunk PDs); the PD arrays have one row per repeat.
+    """
+    X = X.reset_index(drop=True)
+    y, groups = np.asarray(y), np.asarray(groups)
+    raw, shr = np.zeros((repeats, len(y))), np.zeros((repeats, len(y)))
+    rows = []
+    for r in range(repeats):
+        factors = []
+        for tr, te in StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed + r).split(X, y, groups):
+            Xtr = X.iloc[tr].reset_index(drop=True)
+            _, k = estimate_shrinkage(make_model, Xtr, y[tr], groups[tr], repeats=inner_repeats, seed=seed + 100)
+            factors.append(k)
+            raw[r, te] = make_model(1.0).fit(Xtr, y[tr]).predict_pd(X.iloc[te])
+            shr[r, te] = make_model(k).fit(Xtr, y[tr]).predict_pd(X.iloc[te])
+        row = {"repeat": r, "shrink_mean": float(np.mean(factors))}
+        for name, p in (("raw", raw[r]), ("shrunk", shr[r])):
+            auc = roc_auc_score(y, p)
+            row.update({f"AUC_{name}": auc, f"KS_{name}": ks_stat(y, p), f"slope_{name}": calibration_slope(y, p)[0],
+                        f"HL_p_{name}": calibration_table(y, p)[2]})
+        rows.append(row)
+    return pd.DataFrame(rows), raw, shr
+
+
+def select_config(X, y, groups, make_model, grid_gap=(0.0, 0.15, 0.30), grid_vars=(3, 4, 5), repeats=6, seed=SEED):
+    """Choose (min_gap, max_vars) by grouped CV on the data passed in only.
+
+    `make_model(min_gap, max_vars, shrink)` returns an un-fitted PDScorecard.
+    """
+    rows = []
+    for g in grid_gap:
+        for k in grid_vars:
+            res, _ = cv_oof(X, y, groups, lambda: make_model(g, k, 1.0), repeats=repeats, seed=seed)
+            rows.append({"min_gap": g, "max_vars": k, "AUC": res["AUC"].mean()})
+    tab = pd.DataFrame(rows)
+    best = tab.sort_values(["AUC", "max_vars"], ascending=[False, True]).iloc[0]
+    return float(best.min_gap), int(best.max_vars), tab
+
+
 # ---------------------------------------------------------------------------------------------
 # Out-of-time validation
 # ---------------------------------------------------------------------------------------------
@@ -117,7 +159,7 @@ def oot_validation(X, y, groups, years, make_model, train_years, test_year, n_bo
     out = {"train_years": list(train_years), "test_year": test_year, "n_train": int(tr.sum()), "defaults_train": int(y[tr].sum()),
            "n_test": int(te.sum()), "defaults_test": int(y[te].sum()), "cv_slope_train": slope, "shrink": shrink,
            "selected": model.selected_, "mean_pd_test": float(p.mean()), "observed_dr_test": float(y[te].mean()),
-           **{k: v for k, v in perf(y[te], p).items() if k in ("AUC", "Gini", "KS", "Brier")}, **bootstrap_auc(y[te], p, n_boot, seed)}
+           **{k: v for k, v in perf(y[te], p).items() if k in ("AUC", "Gini", "KS", "Brier")}, **bootstrap_auc(y[te], p, n_boot, seed, groups=groups[te])}
     if y[te][~seen].sum() > 0:                       # clients never seen in the training cohorts
         out.update({"n_test_unseen": int((~seen).sum()), "defaults_test_unseen": int(y[te][~seen].sum()),
                     "AUC_unseen": float(roc_auc_score(y[te][~seen], p[~seen]))})

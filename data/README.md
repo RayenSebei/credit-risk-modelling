@@ -22,3 +22,7 @@ Les observations sont annuelles, de 2018 à 2021.
 
 Le pipeline lit la feuille `base_sni`. Le défaut est défini comme un retard strictement supérieur à 90 jours (`DPD 12M > 90`). Pour l’estimation de la PD à un an, les variables d’une observation servent à prédire le défaut constaté à l’observation annuelle suivante. La cohorte 2021 sert à l’application du modèle, car elle ne dispose pas d’une observation ultérieure dans le fichier.
 
+## Confidentialité
+
+Le classeur contient des identifiants et des informations financières au niveau client. Le conserver localement : il est exclu du contrôle de version par `.gitignore` et ne doit pas être téléversé sur GitHub ni partagé publiquement.
+

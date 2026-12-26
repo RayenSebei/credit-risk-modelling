@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from sni_scorecard import (PDScorecard, VarBinner, build_cohorts, calibration_slope, clean_raw,
-                           grouped_split, psi, wilson_interval)
+                           grouped_split, psi, wilson_interval, bootstrap_auc)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -151,3 +151,27 @@ def test_stepwise_selection_keeps_signal_and_positive_signs():
     for mode in ("forward", "stepwise"):
         sel, aic = stepwise_selection(W, y, list(W.columns), mode=mode)
         assert set(sel) >= {"a", "b"} and "noise" not in sel
+
+
+# ---------------------------------------------------------------------------------------------
+# Missing values, unknown history, client-level bootstrap
+# ---------------------------------------------------------------------------------------------
+def test_missing_values_form_their_own_class():
+    rng = np.random.default_rng(4)
+    x = rng.normal(size=3000)
+    y = (rng.random(3000) < 1 / (1 + np.exp(-(-3 + x)))).astype(int)
+    x[:900] = np.nan
+    b = VarBinner("x", "num").fit(x, y)
+    assert b.table().bin.iloc[-1] == "Manquant" and b.table().n.iloc[-1] == 900
+    assert b.transform([np.nan]).iloc[0] == pytest.approx(b.woe_[-1])
+    complete = VarBinner("x", "num").fit(rng.normal(size=3000), y)
+    assert complete.transform([np.nan]).iloc[0] == 0.0               # unseen missing value -> neutral
+
+
+def test_cluster_bootstrap_is_wider_when_rows_are_repeated():
+    rng = np.random.default_rng(5)
+    g = np.repeat(np.arange(300), 4)
+    y = np.repeat((np.arange(300) < 30).astype(int), 4)
+    p = np.repeat(rng.normal(size=300) + (np.arange(300) < 30), 4)
+    by_row, by_client = bootstrap_auc(y, p, 500), bootstrap_auc(y, p, 500, groups=g)
+    assert by_client["AUC_hi"] - by_client["AUC_lo"] > 1.5 * (by_row["AUC_hi"] - by_row["AUC_lo"])

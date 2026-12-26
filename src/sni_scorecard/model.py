@@ -66,14 +66,16 @@ class PDScorecard:
 
     @staticmethod
     def _logit(W, y):
+        """Unpenalised maximum likelihood (selection and p-values). Returns None if it does not converge."""
         Xc = sm.add_constant(W, has_constant="add")
-        try:
-            return sm.Logit(y, Xc).fit(disp=0, maxiter=200)
-        except Exception:
+        for kw in ({"maxiter": 200}, {"method": "bfgs", "maxiter": 1000}):
             try:
-                return sm.Logit(y, Xc).fit(disp=0, method="bfgs", maxiter=500)
-            except Exception:
-                return None
+                res = sm.Logit(y, Xc).fit(disp=0, **kw)
+            except (np.linalg.LinAlgError, ValueError):
+                continue
+            if res.mle_retvals.get("converged", False):
+                return res
+        return None
 
     # -- fit ----------------------------------------------------------------
     def fit(self, X: pd.DataFrame, y):
@@ -149,7 +151,9 @@ class PDScorecard:
         rs = _make_resampler(self.resample, self.seed)
         if rs is not None and len(sel):
             Xs, ys = rs.fit_resample(Xs, ys)
-        self.lr_ = LogisticRegression(C=self.C, solver="lbfgs", max_iter=2000).fit(Xs, ys)
+        self.lr_ = LogisticRegression(C=self.C, solver="lbfgs", max_iter=2000).fit(Xs, ys)   # L2 penalty
+        if int(self.lr_.n_iter_[0]) >= self.lr_.max_iter:
+            raise RuntimeError("Penalised logistic regression did not converge.")
         if rs is not None:                                               # prior (prevalence) correction
             ps = ys.mean()
             self.lr_.intercept_ = self.lr_.intercept_ - np.log((ps / (1 - ps)) / (self.prior_ / (1 - self.prior_)))
@@ -206,7 +210,8 @@ class PDScorecard:
                 fallback = t[b.map_["Other"]] if "Other" in b.map_ else np.round(t.mean())
                 pts += np.where(i >= 0, t[np.clip(i, 0, None)], fallback)
             else:
-                pts += t[i]
+                neutral = np.round(-self.B_ * self.intercept_ / n + self.A_ / n)
+                pts += np.where(i >= 0, t[np.clip(i, 0, None)], neutral)
         return pts
 
     def pd_from_score(self, s):

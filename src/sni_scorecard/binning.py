@@ -77,7 +77,14 @@ class VarBinner:
         x = pd.Series(x).reset_index(drop=True)
         y = np.asarray(y).astype(int)
         self.B, self.G = int(y.sum()), int(len(y) - y.sum())
+        self.missing_ = None
         if self.kind == "num":
+            # missing values are never imputed: they form their own class (learned on training data only).
+            # Below the minimum class size they receive a neutral WoE of 0.
+            na = x.isna().values
+            if na.sum() >= self.min_n:
+                self.missing_ = {"n": int(na.sum()), "bad": int(y[na].sum())}
+            x, y = x[~na].reset_index(drop=True), y[~na]
             qs = np.unique(np.quantile(x, np.linspace(0, 1, self.n_init + 1)[1:-1]))
             edges = np.r_[-np.inf, qs, np.inf]
             idx = np.clip(np.searchsorted(edges, x.values, side="left") - 1, 0, len(edges) - 2)
@@ -104,7 +111,7 @@ class VarBinner:
             rows.sort(key=lambda b: (b["bad"] + 0.5) / (b["n"] + 1))
             self.bins_ = self._reduce(rows, 0)
             self.rare_ = rare
-        woe, iv = self._woes(self.bins_)
+        woe, iv = self._woes(self._all_bins())
         self.woe_, self.iv = woe, iv
         # keep the order consistent for the lookup
         if self.kind == "cat":
@@ -114,17 +121,23 @@ class VarBinner:
             self.cuts_ = np.array([b["hi"] for b in self.bins_[:-1]])
         return self
 
+    def _all_bins(self):
+        return self.bins_ + ([self.missing_] if self.missing_ else [])
+
     # -- transform ----------------------------------------------------------
     def bin_index(self, x):
         x = pd.Series(x)
         if self.kind == "num":
-            return pd.Series(np.searchsorted(self.cuts_, x.values, side="left"), index=x.index)
+            v = x.to_numpy(float)
+            i = np.searchsorted(self.cuts_, v, side="left")
+            i[np.isnan(v)] = len(self.bins_) if self.missing_ else -1
+            return pd.Series(i, index=x.index)
         return x.astype(str).map(self.map_).fillna(-1).astype(int)
 
     def transform(self, x):
         i = self.bin_index(x)
         if self.kind == "num":
-            return pd.Series(self.woe_[i.values], index=i.index)
+            return pd.Series(np.where(i.values >= 0, self.woe_[np.clip(i.values, 0, None)], 0.0), index=i.index)
         w = np.where(i.values >= 0, self.woe_[np.clip(i.values, 0, None)], self.default_woe_)
         return pd.Series(w, index=i.index)
 
@@ -148,14 +161,16 @@ class VarBinner:
                     out.append(f"({self._fmt(lo)}, {self._fmt(hi)}]")
             else:
                 lv = [l for l in b["levels"] if l != "Other"]
-                s = ", ".join(lv[:3]) + (f" (+{len(lv) - 3})" if len(lv) > 3 else "")
+                s = ", ".join(lv)
                 out.append(s + (" + rare levels" if "Other" in b["levels"] else ""))
+        if self.missing_:
+            out.append("Manquant")
         return out
 
     def table(self):
         t = pd.DataFrame({
             "variable": self.name, "bin": self.labels(),
-            "n": [b["n"] for b in self.bins_], "bad": [b["bad"] for b in self.bins_],
+            "n": [b["n"] for b in self._all_bins()], "bad": [b["bad"] for b in self._all_bins()],
         })
         t["good"] = t["n"] - t["bad"]
         t["pct_obs"] = t["n"] / t["n"].sum()

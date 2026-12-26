@@ -21,16 +21,23 @@ def perf(y, p) -> dict:
             "n": int(len(y)), "defaults": int(np.sum(y)), "DR": float(np.mean(y)), "mean_PD": float(np.mean(p))}
 
 
-def bootstrap_auc(y, p, n_boot=2000, seed=SEED):
-    """Stratified bootstrap CI of AUC / Gini (essential when only a handful of defaults)."""
+def bootstrap_auc(y, p, n_boot=2000, seed=SEED, groups=None):
+    """Stratified CLUSTER bootstrap CI of AUC / Gini.
+
+    The sampling unit is the client (`groups`): all observations of a drawn client are kept together.
+    Clients with and without a default are resampled separately. Without `groups`, each row is a unit.
+    """
     rng = np.random.default_rng(seed)
     y, p = np.asarray(y), np.asarray(p)
-    pos, neg = np.where(y == 1)[0], np.where(y == 0)[0]
+    groups = np.arange(len(y)) if groups is None else np.asarray(groups)
+    members = pd.Series(np.arange(len(y))).groupby(groups).apply(lambda s: s.to_numpy()).tolist()
+    pos = [m for m in members if y[m].any()]
+    neg = [m for m in members if not y[m].any()]
     a = []
     for _ in range(n_boot):
-        i = np.r_[rng.choice(pos, len(pos)), rng.choice(neg, len(neg))]
+        i = np.concatenate([pos[j] for j in rng.integers(0, len(pos), len(pos))] +
+                           [neg[j] for j in rng.integers(0, len(neg), len(neg))])
         a.append(roc_auc_score(y[i], p[i]))
-    a = np.array(a)
     lo, hi = np.percentile(a, [2.5, 97.5])
     return {"AUC_lo": lo, "AUC_hi": hi, "Gini_lo": 2 * lo - 1, "Gini_hi": 2 * hi - 1}
 
@@ -50,4 +57,9 @@ def cramers_v(a, b):
     ct = pd.crosstab(a, b)
     chi2 = stats.chi2_contingency(ct, correction=False)[0]
     n = ct.values.sum()
-    return float(np.sqrt(chi2 / (n * (min(ct.shape) - 1)))) if min(ct.shape) > 1 else 0.0
+    r, k = ct.shape
+    if min(r, k) < 2:
+        return 0.0
+    phi2 = max(0.0, chi2 / n - (r - 1) * (k - 1) / (n - 1))             # Bergsma small-sample correction
+    rc, kc = r - (r - 1) ** 2 / (n - 1), k - (k - 1) ** 2 / (n - 1)
+    return float(np.sqrt(phi2 / (min(rc, kc) - 1)))

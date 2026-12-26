@@ -1,7 +1,9 @@
-# Données du cours (non versionnées) et notations par client
+# Notations par client
+outputs/private/
+
+# Données client (fournies localement, jamais publiées)
 data/*.xlsx
 data/*.csv
-outputs/private/
 
 # Python
 __pycache__/

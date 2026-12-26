@@ -108,12 +108,12 @@
       },
       {
         "variable": "late_before",
-        "rho de Spearman": 0.1434,
+        "rho de Spearman": 0.1842,
         "p-value": 0.0
       },
       {
         "variable": "dpd_prev",
-        "rho de Spearman": 0.1044,
+        "rho de Spearman": 0.1333,
         "p-value": 0.0
       },
       {
@@ -165,33 +165,33 @@
     "cat": [
       {
         "variable": "segment",
-        "V de Cramér": 0.0364,
-        "p-value": 0.6202
+        "V de Cramér": 0.0,
+        "p-value": 0.2196
       },
       {
         "variable": "segmentation_commerciale",
-        "V de Cramér": 0.1048,
-        "p-value": 0.0014
+        "V de Cramér": 0.0806,
+        "p-value": 0.0401
       },
       {
         "variable": "type_revenu",
-        "V de Cramér": 0.0595,
-        "p-value": 0.0373
+        "V de Cramér": 0.0452,
+        "p-value": 0.02
       },
       {
         "variable": "categorie_sociale",
-        "V de Cramér": 0.1337,
-        "p-value": 0.0
+        "V de Cramér": 0.1158,
+        "p-value": 0.3925
       },
       {
         "variable": "localite",
-        "V de Cramér": 0.0434,
-        "p-value": 1.0
+        "V de Cramér": 0.0,
+        "p-value": 0.8462
       },
       {
         "variable": "etat_civil",
-        "V de Cramér": 0.022,
-        "p-value": 0.8983
+        "V de Cramér": 0.0,
+        "p-value": 0.7431
       }
     ]
   },
@@ -201,31 +201,31 @@
   "def_test": 9,
   "resampling": "none",
   "resampling_gain": 0.0,
-  "resampling_sd": 0.04,
+  "resampling_sd": 0.029,
   "stepwise": {
     "backward (retenue)": {
       "vars": "dpd_12m, late_before, segmentation_commerciale, crd, garantie_cover",
       "n": 5,
-      "aic": 194.2
+      "aic": 191.1
     },
     "forward": {
       "vars": "dpd_12m, garantie_cover, segmentation_commerciale, late_before, crd",
       "n": 5,
-      "aic": 194.2
+      "aic": 191.1
     },
     "stepwise": {
       "vars": "dpd_12m, garantie_cover, segmentation_commerciale, late_before, crd",
       "n": 5,
-      "aic": 194.2
+      "aic": 191.1
     }
   },
-  "auc_train": 0.8485081829195672,
-  "auc_test": 0.580147551978538,
-  "auc_test_lo": 0.37121898054996644,
-  "auc_test_hi": 0.7940629890453835,
-  "gini_test": 0.1602951039570759,
+  "auc_train": 0.8609006345099489,
+  "auc_test": 0.5939526045159848,
+  "auc_test_lo": 0.38095810289447096,
+  "auc_test_hi": 0.8001530626106997,
+  "gini_test": 0.1879052090319695,
   "ks_test": 0.3081824279007379,
-  "ks_train": 0.5819010657303025,
+  "ks_train": 0.5989034682437011,
   "validation_selected": [
     "dpd_12m",
     "late_before",
@@ -233,446 +233,504 @@
     "crd",
     "garantie_cover"
   ],
-  "cv_auc": 0.7224484354562833,
-  "cv_auc_sd": 0.048251523713386806,
-  "cv_gini": 0.44489687091256674,
-  "cv_ks": 0.403383640205252,
-  "auc_by_year": {
-    "2018": 0.7063602599814298,
-    "2019": 0.47855839416058393,
-    "2020": 0.7382699577496109
+  "ref_repeat": 6,
+  "cv_auc": 0.7533111983096891,
+  "cv_auc_sd": 0.041744885276681694,
+  "cv_gini": 0.5066223966193784,
+  "cv_ks": 0.4436271254653385,
+  "cv_auc_ref": 0.7709226280309891,
+  "nested": {
+    "repeat": 4.5,
+    "shrink_mean": 0.6592012004272743,
+    "AUC_raw": 0.759125666566053,
+    "KS_raw": 0.44069423483247805,
+    "slope_raw": 0.7262959640578652,
+    "HL_p_raw": 0.0841310661293699,
+    "AUC_shrunk": 0.7533111983096891,
+    "KS_shrunk": 0.4436271254653385,
+    "slope_shrunk": 1.0432299150260116,
+    "HL_p_shrunk": 0.3901605014301194
   },
-  "hold_mean": 0.7280063405466217,
-  "hold_sd": 0.08582210179013632,
-  "hold_q05": 0.581423885877668,
-  "hold_q95": 0.8587976138731355,
+  "nested_sd": {
+    "repeat": 3.0276503540974917,
+    "shrink_mean": 0.042666850547429344,
+    "AUC_raw": 0.03954960176872259,
+    "KS_raw": 0.059312626865506896,
+    "slope_raw": 0.07307540651585825,
+    "HL_p_raw": 0.11781741251285015,
+    "AUC_shrunk": 0.041744885276681694,
+    "KS_shrunk": 0.0658164313680864,
+    "slope_shrunk": 0.1657625971827935,
+    "HL_p_shrunk": 0.24827788062844222
+  },
+  "auc_by_year": {
+    "2018": 0.7980501392757661,
+    "2019": 0.6710006082725061,
+    "2020": 0.7916944629753169
+  },
+  "hold_mean": 0.7524744655110734,
+  "hold_sd": 0.08655569279641906,
+  "hold_q05": 0.6082945767948615,
+  "hold_q95": 0.8837395022511054,
   "hold_n": 200,
   "oot": {
-    "m2_auc": 0.758635386553999,
-    "m2_lo": 0.6524331035505152,
-    "m2_hi": 0.8554596582907122,
-    "m2_gini": 0.517270773107998,
-    "m1_auc": 0.7315061893113928,
-    "m1_lo": 0.6349533948558297,
-    "m1_hi": 0.8259353457860795,
+    "m2_auc": 0.7516121859017123,
+    "m2_lo": 0.6636989474464456,
+    "m2_hi": 0.8331952783337038,
+    "m2_gini": 0.5032243718034246,
+    "m1_auc": 0.7193684678674672,
+    "m1_lo": 0.6136081461715217,
+    "m1_hi": 0.8199378289229856,
     "train_n": 1826,
     "train_def": 12,
     "test_n": 1517,
     "test_def": 18,
-    "pd_pred": 0.005898916380130829,
+    "pd_pred": 0.00604876325213493,
     "dr_obs": 0.011865524060646011,
-    "auc_unseen": 0.607905982905983,
+    "auc_unseen": 0.6587606837606838,
     "n_unseen": 473,
-    "def_unseen": 5
+    "def_unseen": 5,
+    "min_gap": 0.3,
+    "max_vars": 5,
+    "vars": [
+      "dpd_12m",
+      "solde_arrete",
+      "segmentation_commerciale",
+      "d_crd_pct",
+      "nb_pret"
+    ],
+    "shrink": 0.5214387969130391
   },
   "selection_freq": {
     "dpd_12m": 98.0,
-    "d_crd_pct": 64.0,
-    "crd_eng": 58.0,
-    "segmentation_commerciale": 56.0,
-    "crd": 42.0,
-    "solde_arrete": 38.0,
-    "interdiction_cheque": 36.0,
-    "late_before": 26.0
+    "d_crd_pct": 75.0,
+    "solde_arrete": 72.0,
+    "segmentation_commerciale": 53.0,
+    "crd": 46.0,
+    "crd_eng": 30.0,
+    "interdiction_cheque": 30.0,
+    "late_before": 22.0
   },
-  "slope_before": 0.6803491434242771,
-  "slope_after": 0.8439954037024012,
-  "hl_p_before": 0.0073619891819013406,
-  "hl_p_after": 0.7356574640147904,
-  "shrink": 0.6803491434242771,
+  "slope_before": 0.7262959640578652,
+  "slope_after": 1.0432299150260116,
+  "hl_p_before": 0.0841310661293699,
+  "hl_p_after": 0.3901605014301194,
+  "shrink": 0.7262959640578652,
   "ablation": {
     "M2 (principal) : retrait strict + historique de paiement": {
       "rows": 3343,
       "def": 30,
-      "auc": 0.7297145923466478,
-      "gini": 0.4594291846932958
+      "auc": 0.759125666566053,
+      "gini": 0.5182513331321059
     },
     "M1 : retrait strict, SANS historique de paiement": {
       "rows": 3343,
       "def": 30,
-      "auc": 0.686056611999866,
-      "gini": 0.3721132239997318
+      "auc": 0.7124242881577623,
+      "gini": 0.4248485763155247
     },
     "Retrait allégé (seul le flag courant est retiré)": {
       "rows": 3362,
       "def": 40,
-      "auc": 0.7725027593818985,
-      "gini": 0.545005518763797
+      "auc": 0.7758402317880795,
+      "gini": 0.5516804635761589
     },
     "Naïf : AUCUN retrait des clients flaggés": {
       "rows": 3427,
       "def": 84,
-      "auc": 0.8870881586256997,
-      "gini": 0.7741763172513995
+      "auc": 0.8930145435380255,
+      "gini": 0.7860290870760508
     },
     "Cible sur la même ligne (pas une prédiction)": {
       "rows": 5641,
       "def": 62,
-      "auc": 0.7513493862352485,
-      "gini": 0.502698772470497
+      "auc": 0.7566045481615966,
+      "gini": 0.5132090963231934
     }
   },
-  "cv_gini_m1": 0.3721132239997318,
+  "cv_gini_m1": 0.4248485763155247,
+  "auc_ci": {
+    "Découpage 70/30 : apprentissage": [
+      0.7553995745121433,
+      0.9431639219511114
+    ],
+    "Découpage 70/30 : test (exigé)": [
+      0.38086960100724443,
+      0.7997222211490023
+    ],
+    "Validation croisée groupée (hors-pli)": [
+      0.6797301045869611,
+      0.8541769161873045
+    ],
+    "Hors période 2020 : M2": [
+      0.6636989474464456,
+      0.8331952783337038
+    ],
+    "Hors période 2020 : M1 (sans historique de paiement)": [
+      0.6136081461715217,
+      0.8199378289229856
+    ]
+  },
   "auc_tests": {
     "Découpage 70/30 : apprentissage": {
       "defaults": 21,
-      "auc": 0.8485081829195671,
-      "p": 1.5709293727587093e-08,
+      "auc": 0.8609006345099489,
+      "p": 5.649570251207803e-09,
       "decision": "significatif (p < 0,01)"
     },
     "Découpage 70/30 : test (exigé)": {
       "defaults": 9,
-      "auc": 0.5801475519785378,
-      "p": 0.2027093203442607,
+      "auc": 0.5939526045159848,
+      "p": 0.1654194481080115,
       "decision": "non significatif (p ≥ 0,10)"
     },
     "Validation croisée groupée (hors-pli)": {
       "defaults": 30,
-      "auc": 0.6888771506187745,
-      "p": 0.00018007346312517793,
+      "auc": 0.770922628030989,
+      "p": 1.5522283821544244e-07,
       "decision": "significatif (p < 0,01)"
     },
     "Hors période 2020 : M2": {
       "defaults": 18,
-      "auc": 0.758635386553999,
-      "p": 6.303923249192879e-05,
+      "auc": 0.7516121859017123,
+      "p": 0.00011272767846382152,
       "decision": "significatif (p < 0,01)"
     },
     "Hors période 2020 : M1 (sans historique de paiement)": {
       "defaults": 18,
-      "auc": 0.7315061893113928,
-      "p": 0.00034407097265222897,
+      "auc": 0.7193684678674672,
+      "p": 0.0006738115106958665,
       "decision": "significatif (p < 0,01)"
     }
   },
   "confusion": {
-    "test_threshold": 0.009744364162750131,
+    "test_threshold": 0.010027344290067724,
     "test": {
-      "seuil PD": 0.009744364162750131,
+      "seuil PD": 0.010027344290067724,
       "VP": 3,
-      "FP": 123,
+      "FP": 147,
       "FN": 6,
-      "VN": 871,
+      "VN": 847,
       "sensibilité": 0.3333333333333333,
-      "spécificité": 0.8762575452716298,
-      "précision": 0.023809523809523808,
-      "% clients signalés": 0.12562313060817548
+      "spécificité": 0.852112676056338,
+      "précision": 0.02,
+      "% clients signalés": 0.14955134596211367
     },
     "oof": [
       {
         "regle": "PD ≥ 1.0%",
         "seuil PD": 0.01,
-        "VP": 15,
-        "FP": 733,
-        "FN": 15,
-        "VN": 2580,
-        "sensibilité": 0.5,
-        "spécificité": 0.7787503773015394,
-        "précision": 0.020053475935828877,
-        "% clients signalés": 0.2237511217469339
+        "VP": 20,
+        "FP": 748,
+        "FN": 10,
+        "VN": 2565,
+        "sensibilité": 0.6666666666666666,
+        "spécificité": 0.774222758828856,
+        "précision": 0.026041666666666668,
+        "% clients signalés": 0.22973377206102302
       },
       {
         "regle": "PD ≥ 1.7%",
         "seuil PD": 0.017,
-        "VP": 9,
-        "FP": 271,
-        "FN": 21,
-        "VN": 3042,
-        "sensibilité": 0.3,
-        "spécificité": 0.9182010262601872,
-        "précision": 0.03214285714285714,
-        "% clients signalés": 0.08375710439724798
+        "VP": 12,
+        "FP": 318,
+        "FN": 18,
+        "VN": 2995,
+        "sensibilité": 0.4,
+        "spécificité": 0.9040144883791126,
+        "précision": 0.03636363636363636,
+        "% clients signalés": 0.09871373018247083
       },
       {
         "regle": "PD ≥ 3.0%",
         "seuil PD": 0.03,
-        "VP": 7,
-        "FP": 96,
-        "FN": 23,
-        "VN": 3217,
-        "sensibilité": 0.23333333333333334,
-        "spécificité": 0.9710232417748265,
-        "précision": 0.06796116504854369,
-        "% clients signalés": 0.03081064911755908
+        "VP": 10,
+        "FP": 114,
+        "FN": 20,
+        "VN": 3199,
+        "sensibilité": 0.3333333333333333,
+        "spécificité": 0.9655900996076064,
+        "précision": 0.08064516129032258,
+        "% clients signalés": 0.03709243194735268
       },
       {
         "regle": "PD ≥ 6.0%",
         "seuil PD": 0.06,
-        "VP": 3,
-        "FP": 34,
-        "FN": 27,
-        "VN": 3279,
-        "sensibilité": 0.1,
-        "spécificité": 0.9897373981285844,
-        "précision": 0.08108108108108109,
-        "% clients signalés": 0.011067903081064912
+        "VP": 7,
+        "FP": 39,
+        "FN": 23,
+        "VN": 3274,
+        "sensibilité": 0.23333333333333334,
+        "spécificité": 0.9882281919710233,
+        "précision": 0.15217391304347827,
+        "% clients signalés": 0.013760095722405025
       }
     ]
   },
   "prod_vars": [
     "dpd_12m",
-    "segmentation_commerciale",
     "d_crd_pct",
-    "crd",
-    "crd_eng"
+    "segmentation_commerciale",
+    "solde_arrete",
+    "crd"
   ],
   "prod_coef": {
-    "dpd_12m": 0.5368522042424803,
-    "segmentation_commerciale": 0.6753711301279105,
-    "d_crd_pct": 0.5261950793491642,
-    "crd": 0.395706181485075,
-    "crd_eng": 0.6171163275239426
+    "dpd_12m": 0.5183812013486456,
+    "d_crd_pct": 0.5963064631617107,
+    "segmentation_commerciale": 0.7151802057833941,
+    "solde_arrete": 0.5931807378110867,
+    "crd": 0.5299524875439748
   },
-  "prod_intercept": -4.437620610326229,
-  "score_min": 526.0,
-  "score_max": 674.0,
+  "prod_intercept": -4.446246963862363,
+  "score_min": 518.0,
+  "score_max": 700.0,
   "grades_monotone_dev": true,
   "grades_monotone_oof": false,
   "jeffreys": [
     {
       "grade": "G1",
-      "clients": 387,
-      "défauts": 1,
-      "PD moyenne %": 0.23021,
-      "taux observé %": 0.2584,
-      "p Jeffreys": 0.3813,
-      "p binomial": 0.59014,
+      "clients": 954,
+      "défauts": 2,
+      "PD moyenne %": 0.2318,
+      "taux observé %": 0.20964,
+      "p Jeffreys": 0.50995,
+      "p binomial": 0.64854,
       "décision": "PD acceptable (p ≥ 0,05)"
     },
     {
       "grade": "G2",
-      "clients": 1145,
-      "défauts": 6,
-      "PD moyenne %": 0.46031,
-      "taux observé %": 0.52402,
-      "p Jeffreys": 0.35071,
-      "p binomial": 0.43151,
+      "clients": 831,
+      "défauts": 4,
+      "PD moyenne %": 0.477,
+      "taux observé %": 0.48135,
+      "p Jeffreys": 0.45877,
+      "p binomial": 0.55989,
       "décision": "PD acceptable (p ≥ 0,05)"
     },
     {
       "grade": "G3",
-      "clients": 1063,
-      "défauts": 8,
-      "PD moyenne %": 0.72951,
-      "taux observé %": 0.75259,
-      "p Jeffreys": 0.44129,
-      "p binomial": 0.51271,
+      "clients": 790,
+      "défauts": 4,
+      "PD moyenne %": 0.78,
+      "taux observé %": 0.50633,
+      "p Jeffreys": 0.80545,
+      "p binomial": 0.8637,
       "décision": "PD acceptable (p ≥ 0,05)"
     },
     {
       "grade": "G4",
-      "clients": 468,
-      "défauts": 6,
-      "PD moyenne %": 1.27121,
-      "taux observé %": 1.28205,
-      "p Jeffreys": 0.46449,
-      "p binomial": 0.54712,
+      "clients": 438,
+      "défauts": 8,
+      "PD moyenne %": 1.30392,
+      "taux observé %": 1.82648,
+      "p Jeffreys": 0.1649,
+      "p binomial": 0.2162,
       "décision": "PD acceptable (p ≥ 0,05)"
     },
     {
       "grade": "G5",
-      "clients": 177,
+      "clients": 206,
       "défauts": 2,
-      "PD moyenne %": 2.21625,
-      "taux observé %": 1.12994,
-      "p Jeffreys": 0.83817,
-      "p binomial": 0.90512,
+      "PD moyenne %": 2.21503,
+      "taux observé %": 0.97087,
+      "p Jeffreys": 0.89846,
+      "p binomial": 0.94385,
       "décision": "PD acceptable (p ≥ 0,05)"
     },
     {
       "grade": "G6",
-      "clients": 66,
-      "défauts": 4,
-      "PD moyenne %": 4.38991,
-      "taux observé %": 6.06061,
-      "p Jeffreys": 0.237,
-      "p binomial": 0.32922,
+      "clients": 78,
+      "défauts": 3,
+      "PD moyenne %": 4.05433,
+      "taux observé %": 3.84615,
+      "p Jeffreys": 0.50072,
+      "p binomial": 0.61729,
       "décision": "PD acceptable (p ≥ 0,05)"
     },
     {
       "grade": "G7",
-      "clients": 37,
-      "défauts": 3,
-      "PD moyenne %": 10.32715,
-      "taux observé %": 8.10811,
-      "p Jeffreys": 0.64837,
-      "p binomial": 0.75026,
+      "clients": 46,
+      "défauts": 7,
+      "PD moyenne %": 10.44002,
+      "taux observé %": 15.21739,
+      "p Jeffreys": 0.14481,
+      "p binomial": 0.19992,
       "décision": "PD acceptable (p ≥ 0,05)"
     }
   ],
   "business_grades": [
     {
       "grade": "G1",
-      "clients": 869,
-      "% clients": 25.9946,
+      "clients": 1091,
+      "% clients": 32.6354,
       "défauts": 0,
       "% défauts": 0.0,
       "taux observé %": 0.0,
       "rapport au taux moyen": 0.0,
-      "% clients cumulé": 25.9946,
+      "% clients cumulé": 32.6354,
       "% défauts cumulé (du plus risqué au moins risqué)": 100.0
     },
     {
       "grade": "G2",
-      "clients": 688,
-      "% clients": 20.5803,
-      "défauts": 1,
-      "% défauts": 3.3333,
-      "taux observé %": 0.1453,
-      "rapport au taux moyen": 0.162,
-      "% clients cumulé": 46.5749,
+      "clients": 807,
+      "% clients": 24.14,
+      "défauts": 3,
+      "% défauts": 10.0,
+      "taux observé %": 0.3717,
+      "rapport au taux moyen": 0.4143,
+      "% clients cumulé": 56.7754,
       "% défauts cumulé (du plus risqué au moins risqué)": 100.0
     },
     {
       "grade": "G3",
-      "clients": 958,
-      "% clients": 28.6569,
-      "défauts": 5,
-      "% défauts": 16.6667,
-      "taux observé %": 0.5219,
-      "rapport au taux moyen": 0.5816,
-      "% clients cumulé": 75.2318,
-      "% défauts cumulé (du plus risqué au moins risqué)": 96.6667
+      "clients": 733,
+      "% clients": 21.9264,
+      "défauts": 3,
+      "% défauts": 10.0,
+      "taux observé %": 0.4093,
+      "rapport au taux moyen": 0.4561,
+      "% clients cumulé": 78.7018,
+      "% défauts cumulé (du plus risqué au moins risqué)": 90.0
     },
     {
       "grade": "G4",
-      "clients": 497,
-      "% clients": 14.8669,
+      "clients": 376,
+      "% clients": 11.2474,
       "défauts": 5,
       "% défauts": 16.6667,
-      "taux observé %": 1.006,
-      "rapport au taux moyen": 1.1211,
-      "% clients cumulé": 90.0987,
+      "taux observé %": 1.3298,
+      "rapport au taux moyen": 1.4818,
+      "% clients cumulé": 89.9491,
       "% défauts cumulé (du plus risqué au moins risqué)": 80.0
     },
     {
       "grade": "G5",
-      "clients": 232,
-      "% clients": 6.9399,
-      "défauts": 6,
-      "% défauts": 20.0,
-      "taux observé %": 2.5862,
-      "rapport au taux moyen": 2.8819,
-      "% clients cumulé": 97.0386,
+      "clients": 210,
+      "% clients": 6.2818,
+      "défauts": 4,
+      "% défauts": 13.3333,
+      "taux observé %": 1.9048,
+      "rapport au taux moyen": 2.1225,
+      "% clients cumulé": 96.2309,
       "% défauts cumulé (du plus risqué au moins risqué)": 63.3333
     },
     {
       "grade": "G6",
-      "clients": 53,
-      "% clients": 1.5854,
-      "défauts": 3,
-      "% défauts": 10.0,
-      "taux observé %": 5.6604,
-      "rapport au taux moyen": 6.3075,
-      "% clients cumulé": 98.624,
-      "% défauts cumulé (du plus risqué au moins risqué)": 43.3333
+      "clients": 75,
+      "% clients": 2.2435,
+      "défauts": 5,
+      "% défauts": 16.6667,
+      "taux observé %": 6.6667,
+      "rapport au taux moyen": 7.4289,
+      "% clients cumulé": 98.4744,
+      "% défauts cumulé (du plus risqué au moins risqué)": 50.0
     },
     {
       "grade": "G7",
-      "clients": 46,
-      "% clients": 1.376,
+      "clients": 51,
+      "% clients": 1.5256,
       "défauts": 10,
       "% défauts": 33.3333,
-      "taux observé %": 21.7391,
-      "rapport au taux moyen": 24.2246,
+      "taux observé %": 19.6078,
+      "rapport au taux moyen": 21.8497,
       "% clients cumulé": 100.0,
       "% défauts cumulé (du plus risqué au moins risqué)": 33.3333
     }
   ],
   "m1": {
     "vars": [
-      "segmentation_commerciale",
       "d_crd_pct",
-      "crd",
+      "segmentation_commerciale",
       "solde_arrete",
+      "crd",
       "interdiction_cheque"
     ],
-    "shrink": 0.5758648667694445,
-    "cv_auc": 0.686904282791696,
-    "cv_auc_sd": 0.025829818399342324,
-    "cv_gini": 0.37380856558339204,
+    "shrink": 0.6054355305787867,
+    "cv_auc": 0.7054593017406177,
+    "cv_auc_sd": 0.015952720380529764,
+    "cv_gini": 0.4109186034812355,
     "coef": {
-      "segmentation_commerciale": 0.5531119446062114,
-      "d_crd_pct": 0.3966400906750314,
-      "crd": 0.627045439407118,
-      "solde_arrete": 0.49188817381409694,
-      "interdiction_cheque": 0.4332176670319962
+      "d_crd_pct": 0.4457632773536208,
+      "segmentation_commerciale": 0.6091327645839167,
+      "solde_arrete": 0.5385231690090501,
+      "crd": 0.6699444747953659,
+      "interdiction_cheque": 0.45161531025258317
     },
-    "intercept": -4.452490411369734,
+    "intercept": -4.436663939129062,
     "auc_test_sig": {
-      "AUC": 0.6824479323875642,
+      "AUC": 0.7071385451252641,
       "n_defaults": 30,
       "n_performing": 3313,
-      "U": 67828.5,
-      "p_value": 0.0002847082563704447
+      "U": 70282.5,
+      "p_value": 4.579150306505439e-05
     }
   },
   "app_n": 2098,
-  "app_mean_pd": 0.007725545013896426,
-  "app_expected_def": 16.2081934391547,
-  "psi_score_app": 0.020101195606423723,
+  "app_mean_pd": 0.007284412419852792,
+  "app_expected_def": 15.282697256851158,
+  "psi_score_app": 0.04418161581387836,
   "psi_var_max": {
     "dpd_12m": 8.642102984008561e-05,
+    "d_crd_pct": 0.171245848227166,
     "segmentation_commerciale": 0.0031274426669004227,
-    "d_crd_pct": 0.0011006665469768453,
-    "crd": 0.008750587293147198,
-    "crd_eng": 0.17510529511215372
+    "solde_arrete": 0.6121567007238656,
+    "crd": 0.008750587293147198
   },
   "stability_tests": [
     {
       "comparaison": "apprentissage vs test (modèle de validation)",
-      "PSI": 0.0154,
-      "chi2": 10.51777,
-      "ddl": 7,
-      "p_chi2": 0.16108,
-      "KS": 0.0375,
-      "p_KS": 0.2689,
-      "verdict Khi-deux": "aucun écart",
+      "PSI": 0.02281,
+      "chi2": 15.5947,
+      "ddl": 9,
+      "p_chi2": 0.07584,
+      "KS": 0.04049,
+      "p_KS": 0.19381,
+      "verdict Khi-deux": "écart faible",
       "verdict KS": "aucun écart"
     },
     {
       "comparaison": "développement 2018-20 vs application 2021",
-      "PSI": 0.0201,
-      "chi2": 25.23024,
-      "ddl": 7,
-      "p_chi2": 0.00069,
-      "KS": 0.04713,
-      "p_KS": 0.00625,
+      "PSI": 0.04418,
+      "chi2": 55.67084,
+      "ddl": 9,
+      "p_chi2": 0.0,
+      "KS": 0.08716,
+      "p_KS": 0.0,
       "verdict Khi-deux": "écart significatif",
       "verdict KS": "écart significatif"
     },
     {
       "comparaison": "cohorte 2018 vs reste du développement",
-      "PSI": 0.06257,
-      "chi2": 31.19758,
-      "ddl": 7,
-      "p_chi2": 6e-05,
-      "KS": 0.09071,
-      "p_KS": 0.00016,
+      "PSI": 0.1586,
+      "chi2": 86.33997,
+      "ddl": 9,
+      "p_chi2": 0.0,
+      "KS": 0.06946,
+      "p_KS": 0.00792,
       "verdict Khi-deux": "écart significatif",
       "verdict KS": "écart significatif"
     },
     {
       "comparaison": "cohorte 2019 vs reste du développement",
-      "PSI": 0.00513,
-      "chi2": 3.85079,
-      "ddl": 7,
-      "p_chi2": 0.79679,
-      "KS": 0.02511,
-      "p_KS": 0.72715,
-      "verdict Khi-deux": "aucun écart",
-      "verdict KS": "aucun écart"
+      "PSI": 0.03645,
+      "chi2": 25.79303,
+      "ddl": 9,
+      "p_chi2": 0.00221,
+      "KS": 0.08162,
+      "p_KS": 0.0001,
+      "verdict Khi-deux": "écart significatif",
+      "verdict KS": "écart significatif"
     },
     {
       "comparaison": "cohorte 2020 vs reste du développement",
-      "PSI": 0.01453,
-      "chi2": 12.00174,
-      "ddl": 7,
-      "p_chi2": 0.1005,
-      "KS": 0.04051,
-      "p_KS": 0.12708,
-      "verdict Khi-deux": "aucun écart",
-      "verdict KS": "aucun écart"
+      "PSI": 0.1549,
+      "chi2": 124.68474,
+      "ddl": 9,
+      "p_chi2": 0.0,
+      "KS": 0.09368,
+      "p_KS": 0.0,
+      "verdict Khi-deux": "écart significatif",
+      "verdict KS": "écart significatif"
     }
   ],
   "persist": null

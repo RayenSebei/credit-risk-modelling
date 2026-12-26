@@ -12,3 +12,5 @@ from .validation import (calibration_slope, calibration_table, cv_oof, estimate_
                          oot_validation, wilson_interval)
 
 __version__ = "1.1.0"
+
+from .validation import nested_cv_oof, select_config
