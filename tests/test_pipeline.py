@@ -100,3 +100,54 @@ def test_helpers_wilson_slope_psi():
     assert calibration_slope(y, p)[0] == pytest.approx(1.0, abs=0.1)       # well-calibrated -> slope ~ 1
     x = rng.normal(size=5000)
     assert psi(x, x) == pytest.approx(0, abs=1e-6) and psi(x, x + 2) > 0.25
+
+
+# ---------------------------------------------------------------------------------------------
+# Complementary diagnostics
+# ---------------------------------------------------------------------------------------------
+from sni_scorecard import (auc_significance, chi2_homogeneity, confusion_at, jeffreys_pvalue, ks_two_sample,
+                           stepwise_selection, youden_threshold)
+
+
+def test_auc_significance_detects_signal_and_noise():
+    rng = np.random.default_rng(1)
+    y = np.r_[np.ones(40), np.zeros(1000)].astype(int)
+    informative = np.r_[rng.normal(1.5, 1, 40), rng.normal(0, 1, 1000)]
+    noise = rng.normal(size=1040)
+    assert auc_significance(y, informative)["p_value"] < 0.001
+    assert auc_significance(y, noise)["p_value"] > 0.05
+    assert 0.5 < auc_significance(y, informative)["AUC"] < 1
+
+
+def test_confusion_matrix_is_consistent():
+    y = np.array([1, 1, 0, 0, 0, 0, 1, 0])
+    p = np.array([0.9, 0.2, 0.1, 0.4, 0.05, 0.3, 0.8, 0.6])
+    r = confusion_at(y, p, 0.5)
+    assert (r["VP"], r["FP"], r["FN"], r["VN"]) == (2, 1, 1, 4)
+    assert r["VP"] + r["FP"] + r["FN"] + r["VN"] == len(y)
+    assert r["sensibilité"] == pytest.approx(2 / 3) and r["spécificité"] == pytest.approx(4 / 5)
+    assert 0.2 < youden_threshold(y, p) <= 0.9
+
+
+def test_jeffreys_flags_underestimated_pd_only():
+    # 10 defaults on 100 clients: forecast 2 % is clearly too low, forecast 10 % is fine, 25 % is conservative
+    p = jeffreys_pvalue([10, 10, 10], [100, 100, 100], [0.02, 0.10, 0.25])
+    assert p[0] < 0.01 and 0.2 < p[1] < 0.8 and p[2] > 0.99
+
+
+def test_stability_tests_identify_a_shift():
+    rng = np.random.default_rng(2)
+    a, b, c = rng.normal(600, 20, 3000), rng.normal(600, 20, 3000), rng.normal(625, 20, 3000)
+    edges = np.quantile(a, np.linspace(0, 1, 11)[1:-1])
+    assert chi2_homogeneity(a, b, edges)["p_chi2"] > 0.01 and ks_two_sample(a, b)["p_KS"] > 0.01
+    assert chi2_homogeneity(a, c, edges)["p_chi2"] < 1e-6 and ks_two_sample(a, c)["p_KS"] < 1e-6
+
+
+def test_stepwise_selection_keeps_signal_and_positive_signs():
+    rng = np.random.default_rng(3)
+    n = 8000
+    W = pd.DataFrame({"a": rng.normal(size=n), "b": rng.normal(size=n), "noise": rng.normal(size=n)})
+    y = (rng.random(n) < 1 / (1 + np.exp(-(-3.5 + 1.0 * W.a + 0.8 * W.b)))).astype(int)
+    for mode in ("forward", "stepwise"):
+        sel, aic = stepwise_selection(W, y, list(W.columns), mode=mode)
+        assert set(sel) >= {"a", "b"} and "noise" not in sel

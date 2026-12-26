@@ -1,105 +1,97 @@
-# SNI – Système de Notation Interne : modèle de PD à 1 an
+# Système de notation interne — estimation de la PD à un an
 
-Projet de la matière **Introduction à la gestion des risques** — ESSAI, année universitaire 2026/2027
-**Encadrante :** Chaima Dakhlaoui · **Auteur :** Rayen Sebei
+Projet académique de modélisation du risque de crédit réalisé à l’ESSAI dans le cadre du cours *Introduction à la gestion des risques* (2026–2027).
 
-Construction d'un système de notation interne pour une banque de détail à partir de la base `base_SNI.xlsx` :
-variable cible de défaut, cohortes de PD à un an, régression logistique sur variables discrétisées (WoE),
-grille de score et échelle de PD finale (7 classes).
+**Auteur :** Rayen Sebei · **Encadrante :** Chaima Dakhlaoui
 
-> **Rapport complet :** [`reports/Rapport_SNI_PD.pdf`](reports/Rapport_SNI_PD.pdf) (version modifiable : `.docx`)
-> **Analyse commentée et exécutée :** [`notebooks/01_scorecard_PD_SNI.ipynb`](notebooks/01_scorecard_PD_SNI.ipynb)
+Ce projet construit une scorecard de probabilité de défaut (PD) à un an pour une population de banque de détail. Il couvre la préparation des cohortes, la sélection et la discrétisation des variables, l’estimation d’une régression logistique en WoE, la conversion en score et l’évaluation de la calibration et de la stabilité.
 
-## Démarche
+> **Livrables :** [rapport PDF](reports/Rapport_SNI_PD.pdf) · [rapport DOCX](reports/Rapport_SNI_PD.docx) · [notebook d’analyse](notebooks/01_scorecard_PD_SNI.ipynb) · [résultats agrégés](outputs/SNI_PD_Scorecard_Results.xlsx)
 
-| Étape | Choix |
-|---|---|
-| Variable cible | `flag_defaut = 1` si `DPD 12M` > 90 jours |
-| Fréquence | **Annuelle** : un seul arrêté par an (31/12/2018 à 2021) ; trois cohortes complètes 2018→19, 2019→20, 2020→21 |
-| Population | Clients sains uniquement : les clients déjà flaggés sont retirés ; l'arrêté 2021 sert de cohorte d'application |
-| Échantillon de modélisation | 3 343 observations, **30 défauts** (0,90 %) |
-| Découpage | 70/30 **par client** (aucun client commun à l'apprentissage et au test) |
-| Rééchantillonnage | SMOTE, sous-échantillonnage et BOTH comparés par validation croisée ; aucun gain significatif → non retenu |
-| Sélection | Information Value, filtre de dépendance (Spearman), élimination descendante, 5 variables maximum |
-| Modèle | Régression logistique sur WoE, coefficients rétrécis (pente de calibration) |
-| Score | 600 points = odds 50:1 ; +20 points = odds ×2 |
-| Échelle de PD | 7 classes géométriques, plancher 0,03 %, intervalles de Wilson |
+## Résultats en bref
 
-## Résultats principaux
+| Indicateur | Résultat |
+|---|---:|
+| Échantillon de développement | 3 343 observations |
+| Défauts observés | 30 (0,90 %) |
+| AUC — validation croisée groupée | 0,72 |
+| AUC — test aléatoire 70/30 | 0,58 (IC à 95 % : 0,37–0,79 ; 9 défauts dans le test) |
+| AUC — validation hors période 2020 | 0,76 (IC à 95 % : 0,65–0,86 ; 18 défauts) |
+| Application à la cohorte 2021 | 2 098 clients ; PD moyenne estimée : 0,77 % |
 
-| Évaluation | Résultat |
-|---|---|
-| Découpage 70/30 exigé (9 défauts en test) | AUC test 0,58 — IC95 % [0,37 ; 0,79] |
-| Validation croisée groupée 10 × 5 | AUC 0,72 · Gini 0,45 |
-| 200 découpages 70/30 aléatoires | AUC moyen 0,73 |
-| **Validation hors période** (apprentissage 2018-19, test 2020) | **AUC 0,76** [0,65 ; 0,86] · Gini 0,52 |
-| Sans historique de paiement (M1) | Gini CV 0,37 · AUC hors période 0,73 |
-| Calibration | pente hors-pli 0,68 → 0,84 après rétrécissement (Hosmer-Lemeshow p : 0,007 → 0,74) |
-| Application 31/12/2021 | 2 098 clients notés, PD moyenne 0,77 %, ≈ 16 défauts attendus |
+Les résultats sont sensibles au faible nombre de défauts. L’AUC du test aléatoire est incertaine et ne montre pas de pouvoir discriminant statistiquement significatif. En validation hors période, le classement est meilleur, mais le niveau de risque reste à surveiller : la PD moyenne estimée est de 0,59 % contre 1,19 % de défauts observés. Ces résultats décrivent un travail académique et ne constituent pas une validation pour un usage décisionnel.
 
-**Points d'attention** (détaillés dans le rapport) : le très faible nombre de défauts limite la précision de toutes les
-estimations ; le classement des clients se maintient sur une cohorte future mais le **niveau** des PD dérive (PD prédite
-0,59 % contre 1,19 % observé en 2020), d'où une recalibration annuelle recommandée.
+## Analyse visuelle
 
-## Organisation du dépôt
+### Cohortes et constitution de l’échantillon
 
-```
-credit-risk-modelling/
-├── src/sni_scorecard/      paquet Python : données et cohortes, variables, discrétisation WoE, modèle, métriques, validation
-├── notebooks/              01_scorecard_PD_SNI.ipynb — analyse complète, commentée, exécutée
-├── tests/                  tests unitaires sur données synthétiques
-├── outputs/                SNI_PD_Scorecard_Results.xlsx (résultats agrégés), key_results.json
-├── reports/                rapport (PDF / DOCX) et figures
-├── data/                   à compléter avec base_SNI.xlsx (non versionné)
-├── pyproject.toml · requirements.txt · .github/workflows/tests.yml
+![Taux de défaut par cohorte annuelle et entonnoir de constitution de la population](reports/figures/03_cohortes_entonnoir.png)
+
+### Discrimination — séparation apprentissage/test
+
+![Courbes ROC et KS sur les échantillons d’apprentissage et de test](reports/figures/08_roc_ks.png)
+
+Le test contient seulement neuf défauts : son AUC de 0,58 doit donc être interprétée avec prudence.
+
+### Calibration hors pli
+
+![Calibration avant et après rétrécissement des coefficients](reports/figures/10_calibration.png)
+
+### Échelle de PD et répartition des classes
+
+![Échelle de PD et effectifs par classe de risque](reports/figures/12_echelle_pd.png)
+
+## Méthodologie
+
+- **Cible :** défaut si `DPD 12M` est strictement supérieur à 90 jours.
+- **Temporalité :** observations annuelles du 31 décembre 2018 à 2021 ; la cohorte 2021 est réservée à l’application.
+- **Population :** clients à risque à la date d’observation, avec une issue à un an disponible pour le développement.
+- **Prévention des fuites :** séparation par client ; les étapes d’apprentissage des transformations et du modèle sont réalisées sur les données d’apprentissage.
+- **Modèle :** régression logistique sur variables discrétisées et transformées en Weight of Evidence (WoE), avec sélection limitée à cinq variables et rétrécissement des coefficients.
+- **Validation :** test 70/30 groupé par client, validation croisée, tests répétés de découpage et validation hors période.
+- **Score :** 600 points à des odds de 50:1 ; 20 points doublent les odds.
+- **Échelle de risque :** sept classes de PD, avec intervalles de confiance et contrôles de stabilité.
+
+Les variables d’historique de paiement sont évaluées dans le modèle principal ; une variante sans cet historique est également analysée dans le notebook et le rapport.
+
+## Structure du dépôt
+
+```text
+src/sni_scorecard/       préparation des données, cohortes, WoE, modèle et diagnostics
+notebooks/               analyse exploratoire, modélisation et validation
+tests/                   tests unitaires sur données synthétiques
+outputs/                 résultats agrégés et indicateurs de synthèse
+reports/                 rapport PDF/DOCX et graphiques
+scripts/                 génération du rapport
+data/                    emplacement local des données source (non versionnées)
 ```
 
 ## Installation et exécution
 
-```bash
-python -m venv .venv && source .venv/bin/activate      # Windows : .venv\Scripts\activate
-pip install -e ".[dev]"
-cp /chemin/vers/base_SNI.xlsx data/                      # fichier fourni par le cours
+Python 3.10 ou plus récent est requis.
 
-pytest -q                                                # tests unitaires
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+```
+
+Déposer le fichier `base_SNI.xlsx` fourni pour le cours dans `data/`. Ce fichier n’est pas inclus dans le dépôt. Puis lancer les tests :
+
+```powershell
+python -m pytest -q
+```
+
+Pour réexécuter l’analyse complète avec les données source :
+
+```powershell
 jupyter nbconvert --to notebook --execute notebooks/01_scorecard_PD_SNI.ipynb --inplace
 ```
 
-L'exécution complète du notebook prend quelques minutes. Les graines sont fixées (`SEED = 42`).
-Le notebook régénère `outputs/SNI_PD_Scorecard_Results.xlsx`, `outputs/key_results.json` et les figures de `reports/figures/`.
-Les notations par client sont écrites dans `outputs/private/` (ignoré par Git).
+Le notebook utilise une graine fixe (`SEED = 42`) et régénère les résultats et figures. Le script `scripts/build_report.py` reconstruit le rapport ; la génération PDF nécessite LibreOffice.
 
-Utiliser le paquet directement :
+## Données et limites
 
-```python
-from sni_scorecard import load_raw, clean_raw, build_cohorts, engineer, PDScorecard
+La base source contient des informations de clients et n’est pas publiée. Elle est exclue du contrôle de version ; les exports individuels sont également ignorés. Ne pas ajouter de données personnelles ou de résultats identifiants au dépôt.
 
-c = build_cohorts(clean_raw(load_raw("data/base_SNI.xlsx")))
-mask = c.at_risk & c.target.notna()
-model = PDScorecard(min_gap=0.15, max_vars=5, iv_max=5.0, shrink=0.68).fit(engineer(c)[mask], c.loc[mask, "target"].astype(int))
-model.scorecard(base_score=600, base_odds=50, pdo=20)
-```
-
-## Choix de modélisation à connaître
-
-- **Aucune fuite d'information** : imputation, bornes de classes, WoE, sélection et coefficients sont estimés sur l'apprentissage seul.
-- **Validation hors période** en plus de la validation croisée : apprentissage 2018-2019, test 2020.
-- **Historique de paiement** (`dpd_12m`, `dpd_prev`, `late_before`) : mesuré avant la fenêtre d'issue ; le modèle M1 sans ces variables est évalué en parallèle (`USE_ARREARS_VARS = False` dans le notebook).
-- **Hypothèse** : `DPD 12M` = retard maximal sur les 12 mois précédant l'arrêté.
-
-## Données et confidentialité
-
-`base_SNI.xlsx` est fourni par le cours et n'est pas publié dans ce dépôt. Les exports par client sont ignorés par Git ;
-seuls des résultats agrégés sont versionnés.
-
-## Publier sur GitHub
-
-```bash
-cd credit-risk-modelling
-git init && git add . && git commit -m "SNI : modèle de PD à 1 an (cohortes, scorecard, échelle de PD)"
-git branch -M main
-git remote add origin https://github.com/RayenSebei/credit-risk-modelling.git
-git push -u origin main
-```
-
-Vérifier avant le `push` que `git status` ne liste ni `data/base_SNI.xlsx` ni `outputs/private/` (ils sont ignorés par `.gitignore`).
+Le nombre de défauts est faible, ce qui élargit l’incertitude des métriques et limite les conclusions sur la performance. Une dérive de calibration apparaît entre développement et validation hors période. Toute utilisation opérationnelle nécessiterait notamment une validation indépendante, une recalibration adaptée, une gouvernance du modèle et un suivi régulier.

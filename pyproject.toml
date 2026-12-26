@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sni-scorecard"
-version = "1.0.0"
+version = "1.1.0"
 description = "1-year PD scorecard (internal rating system) for retail bank clients"
 requires-python = ">=3.10"
 dependencies = [
