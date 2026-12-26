@@ -1,12 +1,7 @@
 # Système de notation interne — estimation de la PD à un an
 
-Projet académique de modélisation du risque de crédit réalisé à l’ESSAI dans le cadre du cours *Introduction à la gestion des risques* (2026–2027).
-
-**Auteur :** Rayen Sebei · **Encadrante :** Chaima Dakhlaoui
-
 Ce projet construit une scorecard de probabilité de défaut (PD) à un an pour une population de banque de détail. Il couvre la préparation des cohortes, la sélection et la discrétisation des variables, l’estimation d’une régression logistique en WoE, la conversion en score et l’évaluation de la calibration et de la stabilité.
 
-> **Livrables :** [rapport PDF](reports/Rapport_SNI_PD.pdf) · [rapport DOCX](reports/Rapport_SNI_PD.docx) · [notebook d’analyse](notebooks/01_scorecard_PD_SNI.ipynb) · [résultats agrégés](outputs/SNI_PD_Scorecard_Results.xlsx)
 
 ## Résultats en bref
 
