@@ -86,8 +86,6 @@ Le notebook utilise une graine fixe (`SEED = 42`) et régénère les résultats 
 
 ## Données et limites
 
-La base `data/base_SNI.xlsx` doit rester locale et est exclue du contrôle de version. Les notations par client sont exportées dans `outputs/private/`, également exclu du contrôle de version.
-
 L’historique antérieur à 2018 est inconnu et `Solde_arrete` manque pour une partie de la seule cohorte 2020.
 
 Le nombre de défauts est faible, ce qui élargit l’incertitude des métriques et limite les conclusions sur la performance. Une dérive de calibration apparaît entre développement et validation hors période. Toute utilisation opérationnelle nécessiterait notamment une validation indépendante, une recalibration adaptée, une gouvernance du modèle et un suivi régulier.
